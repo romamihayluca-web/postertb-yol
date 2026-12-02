@@ -54,8 +54,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .logo svg{height:40px;width:auto;display:block}
 .addr-mini{font-size:12px;color:var(--mute);text-align:right;line-height:1.25;flex:0 1 auto;min-width:0}
 .hlang{flex:none;margin-left:auto}
-.hlang button{padding:7px 9px;font-size:12.5px;min-width:34px}
-@media (max-width:370px){.logo svg{height:34px}.hlang button{padding:7px 7px;min-width:30px}}
+.hlang button{padding:5px 6px;min-width:0;line-height:0}
+.hlang .flag{width:30px;height:20px;display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18);opacity:.55;transition:opacity .15s}
+.hlang button[aria-pressed="true"] .flag{opacity:1;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+@media (max-width:370px){.logo svg{height:34px}.hlang button{padding:5px 4px}.hlang .flag{width:26px;height:17px}}
 
 /* ---------- live status board ---------- */
 .board{--tone:var(--ok);position:relative;border-radius:18px;padding:11px 14px 10px;background:
@@ -459,6 +461,10 @@ const T={
   cap:{lunch:'until lunch',open:'until opening',close:'until closing',reopen:'until opening'}
  }
 };
+const FLAG={
+ uz:`<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect width="30" height="6.4" fill="#0099B5"/><rect y="13.6" width="30" height="6.4" fill="#1EB53A"/><rect y="6.4" width="30" height=".8" fill="#CE1126"/><rect y="12.8" width="30" height=".8" fill="#CE1126"/><circle cx="5.2" cy="3.2" r="2.2" fill="#fff"/><circle cx="6.1" cy="3.2" r="1.9" fill="#0099B5"/><circle cx="9" cy="2" r=".45" fill="#fff"/><circle cx="10.6" cy="2" r=".45" fill="#fff"/><circle cx="12.2" cy="2" r=".45" fill="#fff"/><circle cx="9" cy="3.6" r=".45" fill="#fff"/><circle cx="10.6" cy="3.6" r=".45" fill="#fff"/><circle cx="12.2" cy="3.6" r=".45" fill="#fff"/></svg>`,
+ ru:`<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/></svg>`,
+ en:`<svg viewBox="0 0 30 20" class="flag"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" stroke-width="3.4"/></svg>`};
 const state={l:(()=>{try{const m=localStorage.getItem('yol-lang');if(m)return m}catch(_){}const n=(navigator.language||'').slice(0,2);return n==='ru'?'ru':n==='en'?'en':'uz'})(),demo:"",slide:0,demoAt:0,route:"combo"};
 const t=k=>T[state.l][k];
 
@@ -589,7 +595,7 @@ function info(){
 /* ---------- render ---------- */
 const app=document.getElementById('app'), layer=document.getElementById('layer');
 function render(){
-  app.innerHTML=`<header class="hdr"><div class="logo" aria-label="PosterТБ">${LOGO}</div><div class="seg hlang" role="group" aria-label="Til / Язык / Language">${['uz','ru','en'].map(l=>`<button data-l="${l}" aria-pressed="${state.l===l}">${l.toUpperCase()}</button>`).join('')}</div><div class="addr-mini">${t('addrMini')}</div></header>
+  app.innerHTML=`<header class="hdr"><div class="logo" aria-label="PosterТБ">${LOGO}</div><div class="seg hlang" role="group" aria-label="Til / Язык / Language">${['uz','ru','en'].map(l=>`<button data-l="${l}" aria-pressed="${state.l===l}" aria-label="${({uz:'O‘zbekcha',ru:'Русский',en:'English'})[l]}">${FLAG[l]}</button>`).join('')}</div><div class="addr-mini">${t('addrMini')}</div></header>
    <div id="boardSlot">${board()}</div>${story()}
    <button class="tomap" data-act="tomap">${t('toMap')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 6 6 6-6M6 13l6 6 6-6"/></svg></button>
    ${routeBlock()}${dock()}${info()}`;
