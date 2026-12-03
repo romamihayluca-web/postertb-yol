@@ -275,6 +275,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mapbar b{font-size:clamp(16px,4.8vw,19px)}
 .s-head h2{font-size:clamp(18px,5.2vw,21px)}
 </style>
+<!-- Yandex.Metrika counter -->
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114862962','ym');
+ym(114862962,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:true,trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114862962" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
 
@@ -657,12 +667,30 @@ document.addEventListener('click',e=>{
   else if(a==='restart'){go(0)}
   else if(a==='close'){if(e.target===b||b.classList.contains('cancel')||b.classList.contains('lb-x'))layer.innerHTML=''}
 });
+/* Яндекс Метрика: что нажимали (отчёт «Параметры визитов» → «Нажатия») */
+const YM_ID=114862962;
+function track(what){try{if(window.ym)ym(YM_ID,'params',{'Нажатия':{[what]:1}})}catch(_){}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-l],[data-act],[data-zoom],[data-go],a[href]'); if(!b) return;
+  if(b.dataset.l) return track('Язык: '+b.dataset.l.toUpperCase());
+  if(b.dataset.go!=null) return track('Шаг '+(+b.dataset.go+1));
+  if(b.dataset.zoom) return track('Фото увеличено: '+b.dataset.zoom);
+  const a=b.dataset.act;
+  if(a==='route') return track(b.classList.contains('mapcard')?'Карта (нажал на карту)':'Кнопка «Маршрут»');
+  if(a==='tomap') return track('Кнопка «К карте»');
+  if(a==='call') return track('Кнопка «Позвонить»');
+  if(a==='copy') return track('Скопировал адрес');
+  if(a==='next') return track('Шаг вперёд');
+  if(a==='restart') return track('Сначала');
+  if(b.tagName==='A'){const n=(b.querySelector('span')||b).childNodes[0]?.textContent||b.textContent;return track('Открыл: '+n.trim().slice(0,40))}
+},true);
 /* swipe between steps */
 let sx=null;
 document.addEventListener('touchstart',e=>{if(e.target.closest('.story'))sx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)go(state.slide+(dx<0?1:-1))},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')layer.innerHTML='';if(e.key==='ArrowRight')go(state.slide+1);if(e.key==='ArrowLeft')go(state.slide-1)});
 render();
+setTimeout(()=>{try{const lv=document.querySelector('.board')?.dataset.level||'?';if(window.ym)ym(YM_ID,'params',{'Статус при входе':lv,'Язык при входе':state.l})}catch(_){}},1500);
 setInterval(tick,1000);
 </script>
 
